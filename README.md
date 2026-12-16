@@ -18,7 +18,7 @@ Two frustrating moments.
 first name, last name, email, phone, date of birth, university, year of study, LinkedIn, CV. Same form, different website,
 every single time.
 
-**2. I missed out by eight minutes.** I wanted to apply for an e-bike project. Applications opened at **11:00 am on the 1st
+**2. I missed out by eight minutes.** I wanted to apply for a bike project in the UK. Applications opened at **11:00 am on the 1st
 and the 15th** of the month, and only then. I applied at **11:08 am**, and everything was already gone. Eight minutes
 late, and the spots had been taken.
 
