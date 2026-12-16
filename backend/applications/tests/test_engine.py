@@ -67,7 +67,9 @@ def make_profile(**overrides):
                 study_year="2", student_id="", linkedin_url="", github_url="", website_url="", twitter_handle="",
                 bio="", dietary_restrictions="", tshirt_size="", accessibility_needs="",
                 emergency_contact_name="", emergency_contact_phone="", graduation_year=2027,
-                years_experience=None, occupation_status="student", cv=None, is_student=True)
+                years_experience=None, occupation_status="student", cv=None, is_student=True, title="",
+                passport_number="", passport_expiry=None, passport_country="", frequent_flyer="", railcard="",
+                railcard_number="", seat_preference="")
     data.update(overrides)
     p = SimpleNamespace(**data)
     p.full_name = f"{p.first_name} {p.last_name}"

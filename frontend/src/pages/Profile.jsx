@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BriefcaseBusiness, Download, FileUp, GraduationCap, Globe2, MapPin, Save, Shirt, Trash2, UserRound } from "lucide-react";
+import { BriefcaseBusiness, Download, FileUp, GraduationCap, Globe2, MapPin, Plane, Save, Shirt, Trash2, UserRound } from "lucide-react";
 import { api, download } from "../lib/api";
 import { useApp } from "../lib/store";
 import { ProgressRing } from "../components/ui";
@@ -36,8 +36,14 @@ const SECTIONS = [
     ["accessibility_needs", "Accessibility needs", null, "text", true],
     ["emergency_contact_name", "Emergency contact name"], ["emergency_contact_phone", "Emergency contact phone", null, "tel"],
   ] },
+  { id: "travel", title: "Travel documents", icon: Plane, color: "#3e63dd", fields: [
+    ["title", "Title", null, "salutation"], ["seat_preference", "Seat preference", null, "seat"],
+    ["passport_number", "Passport / ID number", "Used only to fill booking forms"], ["passport_expiry", "Passport expiry", null, "date"],
+    ["passport_country", "Issuing country"], ["frequent_flyer", "Frequent-flyer numbers", "BA 12345678, LH 992000…"],
+    ["railcard", "Railcard", "16-25, 26-30, Two Together…"], ["railcard_number", "Railcard number"],
+  ] },
 ];
-const NULLABLE = new Set(["date_of_birth", "years_experience", "graduation_year"]);
+const NULLABLE = new Set(["date_of_birth", "years_experience", "graduation_year", "passport_expiry"]);
 
 export default function Profile() {
   const { profile, setProfile, toast } = useApp();
@@ -102,6 +108,14 @@ export default function Profile() {
             </label>
           ))}
         </div>
+      );
+    }
+    if (type === "salutation" || type === "seat") {
+      const opts = type === "seat" ? ["Window", "Aisle", "No preference"] : ["Mr", "Ms", "Mrs", "Miss", "Mx", "Dr"];
+      return (
+        <select className="select" value={value} onChange={(e) => set(key, e.target.value)}>
+          <option value="">—</option>{opts.map((o) => <option key={o}>{o}</option>)}
+        </select>
       );
     }
     if (type === "tshirt") {

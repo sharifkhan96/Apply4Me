@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
-import { CalendarCheck, Check, LogOut, MessageSquareText, Moon, Settings, Sparkles, Sun, UserRound } from "lucide-react";
+import { CalendarCheck, Check, LogOut, MessageSquareText, Moon, Plane, Settings, Sparkles, Sun, UserRound } from "lucide-react";
 import { useApp } from "../lib/store";
+import Assistant from "./Assistant";
 
 export function Aurora() {
   return <div className="aurora" aria-hidden><span /><span /><span /></div>;
@@ -31,6 +32,7 @@ export default function Layout() {
   const links = [
     { to: "/", label: "Apply", icon: Sparkles, end: true },
     { to: "/applications", label: "Events", icon: CalendarCheck },
+    { to: "/travel", label: "Travel", icon: Plane },
     { to: "/profile", label: "Profile", icon: UserRound },
     { to: "/answers", label: "Answers", icon: MessageSquareText },
     { to: "/settings", label: "Settings", icon: Settings },
@@ -59,6 +61,7 @@ export default function Layout() {
       </header>
       <Outlet />
       <nav className="nav mobile-nav">{navLinks}</nav>
+      <Assistant />
     </div>
   );
 }

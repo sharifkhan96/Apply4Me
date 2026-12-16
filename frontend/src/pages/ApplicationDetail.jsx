@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import {
   AlarmClock, AlertTriangle, Ban, ArrowLeft, Bookmark, CalendarDays, CalendarPlus, CheckCircle2, ExternalLink, FileText, Globe,
-  Info, MapPin, RefreshCw, Save, Send, Star, Trash2, XCircle,
+  Info, MapPin, RefreshCw, Save, Send, Sparkles, Star, Trash2, XCircle,
 } from "lucide-react";
 import { api, download } from "../lib/api";
 import { useApp } from "../lib/store";
@@ -17,11 +17,34 @@ const SOURCE = {
 
 function empty(v) { return v === null || v === undefined || v === "" || (Array.isArray(v) && v.length === 0); }
 
-function FieldInput({ field, value, onChange, profile }) {
+function DraftButton({ question, eventTitle, onDraft }) {
+  const { toast } = useApp();
+  const [busy, setBusy] = useState(false);
+  async function draft() {
+    setBusy(true);
+    try {
+      const res = await api("/assistant/draft/", { method: "POST", body: { question, event_title: eventTitle } });
+      onDraft(res.draft);
+      toast("Drafted from your profile. Read it before sending.");
+    } catch (e) { toast(e.message, "error"); } finally { setBusy(false); }
+  }
+  return (
+    <button type="button" className="btn btn-soft btn-sm draft-btn" onClick={draft} disabled={busy}>
+      {busy ? <span className="spinner" /> : <Sparkles size={14} />}Draft with AI
+    </button>
+  );
+}
+
+function FieldInput({ field, value, onChange, profile, eventTitle }) {
   const opts = field.options || [];
   switch (field.type) {
     case "textarea":
-      return <textarea className="textarea" value={value ?? ""} onChange={(e) => onChange(e.target.value)} />;
+      return (
+        <div style={{ position: "relative" }}>
+          <textarea className="textarea" value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
+          <DraftButton question={field.label || field.name} eventTitle={eventTitle} onDraft={onChange} />
+        </div>
+      );
     case "select":
       return (
         <select className="select" value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
@@ -341,7 +364,7 @@ export default function ApplicationDetail() {
                   )}
                 </div>
                 {f.description && <div className="hint">{f.description}</div>}
-                <FieldInput field={f} value={values[f.key]} profile={profile} onChange={(v) => change(f, v)} />
+                <FieldInput field={f} value={values[f.key]} profile={profile} eventTitle={app.event_title} onChange={(v) => change(f, v)} />
               </div>
             );
           })}

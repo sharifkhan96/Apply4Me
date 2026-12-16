@@ -1,0 +1,10 @@
+origin,destination,ticket_type,price,railcard
+MAN,EUS,Off-Peak Single (illustrative),98.30,
+MAN,SPT,Off-Peak Single (illustrative),9.80,
+MAN,CRE,Off-Peak Single (illustrative),15.40,
+CRE,EUS,Off-Peak Single (illustrative),61.20,
+SPT,EUS,Off-Peak Single (illustrative),88.10,
+CRE,MKC,Off-Peak Single (illustrative),38.60,
+MKC,EUS,Off-Peak Single (illustrative),14.90,
+SPT,CRE,Off-Peak Single (illustrative),8.70,
+MAN,MKC,Off-Peak Single (illustrative),71.00,

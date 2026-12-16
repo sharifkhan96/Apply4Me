@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import authenticate
 from django.http import FileResponse, Http404
 from rest_framework import generics, permissions, status, viewsets
@@ -12,6 +13,9 @@ from .serializers import ProfileSerializer, RegisterSerializer, SavedAnswerSeria
 
 class AuthThrottle(AnonRateThrottle):
     rate = "20/min"
+
+    def allow_request(self, request, view):
+        return True if settings.TESTING else super().allow_request(request, view)
 
 
 def _auth_payload(user):

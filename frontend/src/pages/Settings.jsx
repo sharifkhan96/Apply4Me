@@ -91,6 +91,14 @@ export default function Settings() {
           <button className="btn btn-soft btn-sm" onClick={rotate}>Rotate key</button>
         </div>
       </section>
+
+      <footer className="about fade-in">
+        <div className="brand-mark" style={{ width: 26, height: 26, borderRadius: 8 }}>✓</div>
+        <div className="small soft">
+          Apply4Me is built by <b style={{ color: "var(--ink)" }}>Sharif Danish</b>. Ideas, bugs or event sites that don't work?{" "}
+          <a href="mailto:Sharifdanish75@outlook.com?subject=Apply4Me%20feedback" style={{ color: "var(--accent)", fontWeight: 600 }}>Sharifdanish75@outlook.com</a>
+        </div>
+      </footer>
     </main>
   );
 }

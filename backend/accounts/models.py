@@ -71,6 +71,16 @@ class Profile(models.Model):
     emergency_contact_name = models.CharField(max_length=120, blank=True)
     emergency_contact_phone = models.CharField(max_length=40, blank=True)
 
+    # Travel
+    title = models.CharField(max_length=10, blank=True, help_text="Mr, Ms, Mx, Dr…")
+    passport_number = models.CharField(max_length=30, blank=True)
+    passport_expiry = models.DateField(null=True, blank=True)
+    passport_country = models.CharField(max_length=80, blank=True, help_text="Issuing country")
+    frequent_flyer = models.CharField(max_length=200, blank=True, help_text="e.g. BA 12345678, LH 992000")
+    railcard = models.CharField(max_length=60, blank=True, help_text="e.g. 16-25 Railcard")
+    railcard_number = models.CharField(max_length=40, blank=True)
+    seat_preference = models.CharField(max_length=20, blank=True)
+
     cv = models.FileField(upload_to=cv_upload_path, null=True, blank=True)
 
     # Preferences

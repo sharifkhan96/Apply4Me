@@ -6,7 +6,12 @@ Apply4Me applies to events for you. Fill in your profile once: name, email, date
 After that, tell Apply4Me which event you want, by pasting the link, typing its name, or just saying
 *"hey, apply for me to the AI Tinkerers meetup"*. It finds the registration form, fills it with your details and submits it.
 
-> Status: working MVP. It runs locally with a Django API, a React web app, Postgres, and a headless Chrome for JavaScript-heavy sites.
+> Status: working MVP. It runs locally with a Django API, a React web app, Postgres, a headless Chrome for JavaScript-heavy
+> sites, and an open-source AI assistant (via Ollama) that runs on your own machine.
+
+Built by **Sharif Danish**, [Sharifdanish75@outlook.com](mailto:Sharifdanish75@outlook.com).
+
+![Apply4Me home](docs/screenshots/02-home.jpg)
 
 ---
 
@@ -49,11 +54,35 @@ People who go to a lot of events and type the same twelve answers into every reg
 | 🌐 | **Works across form types** | Google Forms (direct), plain HTML forms (direct), and Microsoft Forms, Luma, Tally, Typeform and other JavaScript sites through a real headless browser. |
 | 🔖 | **Autofill bookmarklet** | For sites that need a login or show a CAPTCHA: one click fills the form in *your* browser, highlights what's missing, and you press submit. |
 | ⏰ | **Scheduled auto-apply** | Pick a date and time (for example, when registration opens) and forget about it. Apply4Me checks the form now so you can answer anything missing early. At that moment it opens the page fresh, applies, retries for an hour if the form isn't live yet, and **emails you the result**: "You're in", "One answer needed" or "Couldn't apply". You can reschedule, cancel, or apply now instead. |
+| 🤖 | **Open-source AI assistant** | A chat panel on every page, powered by an open model (Qwen, Llama, …) through [Ollama](https://ollama.com) on your own machine. Nothing is sent to a cloud AI. It **asks you questions** to complete your profile and saves your answers, **answers your questions** about your applications and alerts, applies when you paste a link, and can set reminders. |
+| ✍️ | **Draft with AI** | One click drafts an answer to "Why do you want to attend?" from your own bio and studies. It never invents achievements, and you always review it. |
+| 🔔 | **Release alerts** | "Registration opens on the 1st and 15th at 11:00" becomes an email at that exact minute (or a few minutes early), every time, with the link. One-off, weekly or monthly. |
+| ✈️ | **Flight deal watch** | Watch a route with flexible dates (±3 days) and nearby airports. Apply4Me checks prices through [Duffel](https://duffel.com), keeps a price history, and emails you when it drops below your target. |
+| 🚆 | **UK train watch and split tickets** | An email when cheap Advance fares usually open (about 12 weeks ahead), plus a split-ticket finder that works out the cheapest legal combination of tickets along your route. |
+| 🧳 | **Travel details** | Title, passport number and expiry, issuing country, frequent-flyer numbers, railcard and seat preference, so the bookmarklet fills passenger forms on airline and rail sites too. You pay and confirm yourself; Apply4Me never buys tickets. |
 | 📚 | **Batch apply** | Paste a list of links and apply to all of them in one go. |
 | 📅 | **Events timeline and calendar** | A timeline of everything you applied to, with status, notes, favourites, and a one-tap `.ics` export (with a 2-hour reminder). |
 | 🔁 | **Duplicate guard** | Warns you if you've already applied to that event. |
 | 📊 | **Time-saved stats** | Events applied to, fields autofilled, and a rough estimate of minutes saved. |
 | 🌗 | **Light and dark themes** | Also works on mobile. |
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Sign up](docs/screenshots/01-sign-up.jpg) | ![Schedule an application](docs/screenshots/03-schedule.jpg) |
+| **Sign up:** one profile for every event | **Schedule:** apply at the exact minute registration opens |
+| ![Applied](docs/screenshots/04-applied.jpg) | ![Scheduled](docs/screenshots/05-scheduled.jpg) |
+| **Review sheet:** every answer shows where it came from | **Scheduled:** countdown, answer early, reschedule or cancel |
+| ![Events timeline](docs/screenshots/06-events.jpg) | ![Assistant](docs/screenshots/09-assistant.jpg) |
+| **Events timeline** with calendar export | **AI assistant:** open-source, runs locally |
+| ![Travel and alerts](docs/screenshots/07-travel.jpg) | ![Profile](docs/screenshots/08-profile.jpg) |
+| **Travel:** release alerts, flight deals, train split tickets (sample fares) | **Profile:** fill it once |
+| ![Dark mode](docs/screenshots/11-home-dark.jpg) | ![Mobile](docs/screenshots/12-mobile.jpg) |
+| **Dark mode** | **Mobile** |
+
+*Screenshots use a demo account (Ada Lovelace) and the built-in demo event. The split-ticket example uses the
+illustrative prices in `docs/sample_rail_fares_ILLUSTRATIVE.csv`, not real fares.*
 
 ## How it works
 
@@ -82,6 +111,8 @@ People who go to a lot of events and type the same twelve answers into every reg
 ## Tech stack
 
 - **Backend:** Python 3.12+, Django 6, Django REST Framework (token auth), Requests and BeautifulSoup, Playwright (headless Chromium)
+- **AI:** open-source models (Qwen 2.5, Llama 3, …) served locally by Ollama. No closed or cloud model.
+- **Travel data:** Duffel API (flights), UK rail fares imported from the Rail Data Marketplace
 - **Frontend:** React 19, React Router 7, Vite, lucide icons, handcrafted CSS (Instrument Serif and Inter)
 - **Database:** PostgreSQL 16 (Docker)
 
@@ -89,13 +120,15 @@ People who go to a lot of events and type the same twelve answers into every reg
 Apply4Me/
 ├── docker-compose.yml          Postgres on port 5440 (scheduler: manage.py run_scheduler)
 ├── backend/                    Django project (venv in backend/.venv)
-│   ├── accounts/               users, profile, saved answers, CV upload
+│   ├── accounts/               users, profile (incl. travel details), saved answers, CV upload
+│   ├── assistant/              open-source LLM chat (Ollama), profile interview, answer drafting
+│   ├── travel/                 release alerts, flight deal watch (Duffel), UK rail split tickets
 │   └── applications/
 │       ├── engine/             command · search · discover · mapper · submit · browser · service
 │       ├── assets/             field scanner shared by headless Chrome and the bookmarklet
 │       └── templates/demo/     built-in demo event for safe testing
 ├── frontend/                   React app (Vite, port 5180)
-└── docs/MARKET_RESEARCH.md
+└── docs/                       MARKET_RESEARCH.md · screenshots/ · sample fares
 ```
 
 ## Run it locally
@@ -115,11 +148,14 @@ cp .env.example .env                         # then set DJANGO_SECRET_KEY
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py runserver 8020
 
-# 3. Scheduler: runs scheduled applications and sends result emails (new terminal)
+# 3. Scheduler: scheduled applications, release alerts, deal checks, emails (new terminal)
 cd backend && .venv/bin/python manage.py run_scheduler
 #    or from cron, every minute:  .venv/bin/python manage.py run_scheduler --once
 
-# 4. Frontend (new terminal)
+# 4. (Optional) AI assistant: install Ollama from https://ollama.com, then
+ollama pull qwen2.5:7b                        # or any open model; set OLLAMA_MODEL to match
+
+# 5. Frontend (new terminal)
 cd frontend
 npm install
 cp .env.example .env
@@ -144,6 +180,8 @@ cd backend && .venv/bin/python manage.py test
 | `PUBLIC_BASE_URL` | `http://localhost:8020` | Address the bookmarklet calls back to |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5180` | Frontend origin |
 | `FRONTEND_URL` | `http://localhost:5180` | Where links in emails point |
+| `OLLAMA_URL`, `OLLAMA_MODEL` | `http://localhost:11434`, `qwen2.5:7b` | Local open-source model for the assistant. If that model isn't installed, the first installed one is used. Without Ollama, the profile questions and apply-by-link still work |
+| `DUFFEL_ACCESS_TOKEN` | empty | Flight prices. A free [Duffel](https://duffel.com) test token returns sandbox fares; a live token returns real ones |
 | `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | console | Result emails. The default prints emails in the scheduler terminal. Set SMTP details (Gmail app password, Resend, Mailgun, …) to send real ones |
 
 ## API (short version)
@@ -160,6 +198,22 @@ cd backend && .venv/bin/python manage.py test
 | `GET` | `/api/applications/calendar/` · `/{id}/ics/` | Calendar export |
 | `CRUD` | `/api/answers/` | Saved answers |
 | `POST` | `/api/autofill/map/` | Bookmarklet endpoint (autofill key, not login token) |
+| `GET/POST` | `/api/assistant/` · `/chat/` · `/reset/` | Conversation with the assistant |
+| `POST` | `/api/assistant/draft/` | `{question, event_title}` returns a drafted answer |
+| `CRUD` | `/api/watches/` · `POST /{id}/check/` | Release alerts, flight and train watches |
+| `POST` | `/api/travel/rail/split/` | `{stations: "MAN,CRE,EUS"}` returns the cheapest split |
+
+### UK rail fares
+
+There is no free live UK fares API. To use the split-ticket finder, register on the
+Rail Data Marketplace (see [National Rail for developers](https://www.nationalrail.co.uk/developers)), download the fares data, export it to a CSV
+(`origin,destination,ticket_type,price[,railcard]`, with stations as CRS codes such as `MAN` or `EUS`) and import it:
+
+```bash
+cd backend && .venv/bin/python manage.py import_rail_fares fares.csv --replace
+```
+
+To try it out, `docs/sample_rail_fares_ILLUSTRATIVE.csv` contains a few **made-up** prices.
 
 ## Privacy and fair use
 
@@ -174,6 +228,10 @@ cd backend && .venv/bin/python manage.py test
 - Multi-page forms are handled in the browser engine. Over plain HTTP, only single-page forms are submitted.
 - Name search needs a search API key to be reliable.
 - Success detection relies on heuristics (confirmation text, redirects). Check the event's confirmation email.
+- The assistant is only as smart as the local model. `qwen2.5:0.5b` is fast but basic; 7B or larger models give much better answers.
+- Flight checks need a Duffel token. Amadeus's free self-service APIs, the usual alternative, shut down in July 2026.
+- Rail release alerts estimate "about 12 weeks before travel". The real booking horizon varies by operator.
+- Apply4Me never buys tickets. Booking sites need your payment confirmation, and many forbid automated booking.
 
 ## Roadmap ideas
 
@@ -182,5 +240,11 @@ cd backend && .venv/bin/python manage.py test
 - Detect "registration opens on …" automatically and offer to schedule for that moment
 - Watch an organizer: auto-apply the moment a new event from them goes live
 - Several personas (student / work / speaker) with different answers
-- LLM-assisted answers for open-ended questions, drafted from your bio and CV, always reviewed by you
+- Read your CV (PDF) to pre-fill the profile with the local model
 - Team or club mode: register a group in one go
+
+## Author
+
+**Sharif Danish**, [Sharifdanish75@outlook.com](mailto:Sharifdanish75@outlook.com) · [github.com/sharifkhan96](https://github.com/sharifkhan96)
+
+Ideas, bugs, or an event site that doesn't work? Open an issue or send me an email.

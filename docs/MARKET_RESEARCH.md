@@ -1,6 +1,6 @@
 # Apply4Me: market research
 
-*December 2026 · desk research · figures are third-party estimates. Check the sources before quoting them.*
+*Prepared by Sharif Danish ([Sharifdanish75@outlook.com](mailto:Sharifdanish75@outlook.com)) · December 2026 · desk research · figures are third-party estimates. Check the sources before quoting them.*
 
 ## 1. Summary
 
@@ -135,7 +135,29 @@ students and early-career people. This needs testing with real users.
 | Sensitive personal data (date of birth, CV) under GDPR | Self-hostable, minimal data, private CV storage, rotatable keys. Add export and delete-my-data. |
 | Spam perception from organizers | Never mass-submit, one event per explicit request, duplicate guard. Offer organizers analytics and partner links. |
 
-## 8. Sources
+## 8. Update: travel and AI (December 2026)
+
+**Travel deals: the existing tools.**
+
+| Tool | Scope |
+|---|---|
+| **Google Flights, Skyscanner, Kayak** | Fare search with flexible dates and price alerts. They pay for large fare data feeds. |
+| **Hopper** | Price prediction ("wait or buy") and alerts. |
+| **Going** (formerly Scott's Cheap Flights) | Curated mistake-fare and deal alerts by email. |
+| **Trainline (SplitSave), TrainSplit, Split My Fare** | UK rail split-ticket savings. |
+
+**Data access changed in 2026:** Amadeus closed its free self-service APIs (keys disabled around 17 July 2026), leaving
+enterprise contracts only. Duffel still offers a free test mode, with per-order fees for live bookings. UK rail fares
+come through the Rail Data Marketplace after registration; there is no free live fares API.
+
+**Apply4Me's angle:** don't out-search Skyscanner. Own **timing** (alerts at the exact release minute, price-drop emails)
+and **the attendee's or traveller's saved details** (one-click passenger forms). Booking and payment stay with the user,
+which avoids the terms-of-service and payment-authentication problems.
+
+**Open-source AI:** the assistant uses local open models through Ollama, so profile data never goes to a third-party AI.
+That's a privacy advantage over big-tech autofill (Chrome with Gemini) and cloud AI agents, and a story people can verify.
+
+## 9. Sources
 
 - [Chrome enhanced autofill with Gemini (Google blog)](https://blog.google/products-and-platforms/products/chrome/enhanced-autofill-gmail/)
 - [9to5Google: Chrome autofill + Gemini, Oct 2026](https://9to5google.com/2026/10/28/chrome-autofill-gemini/)
@@ -154,6 +176,11 @@ students and early-career people. This needs testing with real users.
 - [MarkNtel Advisors: event management software](https://www.marknteladvisors.com/research-library/event-management-software-market-report.html)
 - [The Business Research Company: event management software](https://www.thebusinessresearchcompany.com/report/event-management-software-global-market-report)
 - [Microsoft Tech Community: API access to MS Forms](https://techcommunity.microsoft.com/discussions/microsoftforms/api-to-access-ms-forms/1463830)
+- [PhocusWire: Amadeus shuts down self-service APIs portal](https://www.phocuswire.com/amadeus-shut-down-self-service-apis-portal-developers)
+- [Amadeus self-service shutdown, July 2026 (migration guide)](https://ignav.com/docs/amadeus-self-service-shutdown)
+- [Duffel: test mode](https://duffel.com/docs/api/overview/test-mode)
+- [National Rail: developers / Rail Data Marketplace](https://www.nationalrail.co.uk/developers)
+- [data.gov.uk: rail fares dataset](https://www.data.gov.uk/dataset/rail-fares)
 
 *Not independently verified here: details of Luma, Eventbrite and Meetup's signed-in RSVP flows, and the
 feature sets of ChatGPT agent, Perplexity Comet and Claude in Chrome. These come from general product knowledge as of 2026.*

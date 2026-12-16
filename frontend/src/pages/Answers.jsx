@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MessageSquareText, Pencil, Plus, Trash2, X } from "lucide-react";
+import { MessageSquareText, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { api } from "../lib/api";
 import { useApp } from "../lib/store";
 import { Empty } from "../components/ui";
@@ -16,6 +16,15 @@ export default function Answers() {
   const [answers, setAnswers] = useState(null);
   const [editing, setEditing] = useState(null);
   const answerRef = useRef(null);
+  const [drafting, setDrafting] = useState(false);
+
+  async function draft() {
+    setDrafting(true);
+    try {
+      const res = await api("/assistant/draft/", { method: "POST", body: { question: editing.question } });
+      setEditing((e) => ({ ...e, answer: res.draft }));
+    } catch (err) { toast(err.message, "error"); } finally { setDrafting(false); }
+  }
 
   const load = () => api("/answers/").then(setAnswers);
   useEffect(() => { load().catch((e) => toast(e.message, "error")); }, []);
@@ -71,6 +80,10 @@ export default function Answers() {
           <div className="row wrap" style={{ marginTop: 10, gap: 6 }}>
             <span className="tiny muted">Insert:</span>
             {PLACEHOLDERS.map((p) => <button type="button" key={p} className="code-pill" onClick={() => insert(p)}>{p}</button>)}
+            <span className="spacer" />
+            <button type="button" className="btn btn-soft btn-sm" disabled={!editing.question || drafting} onClick={draft}>
+              {drafting ? <span className="spinner" /> : <Sparkles size={14} />}Draft with AI
+            </button>
           </div>
           <div className="row" style={{ marginTop: 18, justifyContent: "flex-end" }}>
             <button className="btn btn-primary">Save answer</button>

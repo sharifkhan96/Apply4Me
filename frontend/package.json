@@ -2,6 +2,8 @@
   "name": "apply4me-frontend",
   "private": true,
   "version": "1.0.0",
+  "description": "Apply4Me: apply to events automatically.",
+  "author": "Sharif Danish <Sharifdanish75@outlook.com>",
   "type": "module",
   "scripts": {
     "dev": "vite",

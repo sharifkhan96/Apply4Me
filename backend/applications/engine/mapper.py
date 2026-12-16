@@ -4,6 +4,14 @@ from difflib import SequenceMatcher
 
 # (profile key, patterns). Earlier rules win, so specific ones come first.
 RULES: list[tuple[str, list[str]]] = [
+    # Travel documents first: "passport expiry date" must not become date of birth, "frequent flyer number" not phone.
+    ("passport_expiry", [r"passport.*(expir|valid until|expiry)", r"(expir|expiry) date", r"date of expir", r"valid until"]),
+    ("passport_country", [r"(issuing|issued by|passport) (country|nation|authority)", r"country of issue", r"issuing state"]),
+    ("passport_number", [r"passport", r"document number", r"travel document", r"\bid (card )?number\b"]),
+    ("frequent_flyer", [r"frequent fl", r"loyalty", r"mileage", r"airline membership", r"executive club", r"miles ?(and|&) ?more", r"flying blue"]),
+    ("railcard_number", [r"railcard (number|no)", r"discount card number"]),
+    ("railcard", [r"railcard", r"discount card"]),
+    ("seat_preference", [r"seat pref", r"seating pref", r"window or aisle"]),
     ("cv", [r"\bcv\b", r"resume", r"résumé", r"curriculum"]),
     ("email", [r"e-?mail", r"\bmail\b"]),
     ("emergency_contact_phone", [r"emergency.*(phone|number|mobile)"]),
@@ -36,6 +44,7 @@ RULES: list[tuple[str, list[str]]] = [
     ("job_title", [r"job ?title", r"position", r"\brole\b", r"designation", r"what do you do"]),
     ("company", [r"company", r"employer", r"organi[sz]ation", r"\borg\b", r"workplace", r"where do you work", r"affiliation", r"startup name"]),
     ("industry", [r"industry", r"sector"]),
+    ("title", [r"^title$", r"salutation", r"^(mr|ms)\b", r"honorific", r"^title\b"]),
     ("years_experience", [r"years of (work )?experience", r"experience \(years\)", r"how many years"]),
     ("dietary_restrictions", [r"diet", r"food", r"allerg", r"vegetarian|vegan", r"meal"]),
     ("tshirt_size", [r"t-? ?shirt", r"shirt size", r"\bsize\b", r"hoodie"]),
@@ -135,12 +144,15 @@ def profile_values(profile) -> dict:
             "nationality", "address", "city", "postal_code", "country", "job_title", "company", "industry",
             "university", "degree", "field_of_study", "study_year", "student_id", "linkedin_url", "github_url",
             "website_url", "twitter_handle", "bio", "dietary_restrictions", "tshirt_size", "accessibility_needs",
-            "emergency_contact_name", "emergency_contact_phone",
+            "emergency_contact_name", "emergency_contact_phone", "title", "passport_number",
+            "passport_country", "frequent_flyer", "railcard", "railcard_number", "seat_preference",
         ]
     }
     values["full_name"] = profile.full_name
     values["preferred_name"] = profile.preferred_name or profile.first_name
     values["date_of_birth"] = profile.date_of_birth.isoformat() if profile.date_of_birth else ""
+    expiry = getattr(profile, "passport_expiry", None)
+    values["passport_expiry"] = expiry.isoformat() if expiry else ""
     values["age"] = str(profile.age) if profile.age is not None else ""
     values["graduation_year"] = str(profile.graduation_year or "")
     values["years_experience"] = "" if profile.years_experience is None else str(profile.years_experience)
@@ -187,10 +199,8 @@ def _coerce(field: dict, value, key: str | None, values: dict):
     if kind == "number":
         digits = re.findall(r"\d+(?:\.\d+)?", str(value))
         return digits[0] if digits else None
-    if kind == "date" and key == "date_of_birth":
-        return value
-    if kind in ("date",) and key != "date_of_birth":
-        return None
+    if kind == "date":
+        return value if key in ("date_of_birth", "passport_expiry") else None
     return str(value)
 
 

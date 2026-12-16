@@ -68,3 +68,31 @@ def notify(app: Application) -> bool:
     app.notified_at = timezone.now()
     app.save(update_fields=["notified_at"])
     return True
+
+
+def send_branded(user, subject, heading, body_html, color="#7c5cff", button=None, footer_html="", text=""):
+    """Send an email in the Apply4Me style. button = (label, url). Returns True when sent."""
+    recipient = getattr(getattr(user, "profile", None), "email", "") or user.email
+    if not recipient:
+        return False
+    button_html = (f'<a href="{escape(button[1])}" style="display:inline-block;margin-top:22px;background:#16151a;'
+                   f'color:#fff;text-decoration:none;padding:12px 22px;border-radius:99px;font-weight:600;'
+                   f'font-size:14px">{escape(button[0])}</a>') if button else ""
+    html = f"""<!doctype html><html><body style="margin:0;background:#faf8f5;font-family:Inter,-apple-system,Segoe UI,sans-serif">
+<div style="max-width:520px;margin:0 auto;padding:32px 20px">
+  <div style="font-weight:700;font-size:17px;letter-spacing:-.02em;margin-bottom:18px">Apply4Me</div>
+  <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:20px;overflow:hidden">
+    <div style="height:6px;background:{color}"></div>
+    <div style="padding:26px">
+      <div style="font-family:Georgia,serif;font-size:28px;line-height:1.15;color:#16151a">{escape(heading)}</div>
+      <div style="margin:12px 0 0;color:#4a4852;font-size:15px;line-height:1.55">{body_html}</div>{button_html}
+    </div>
+  </div>
+  <p style="color:#8b8993;font-size:12px;margin-top:18px">{footer_html}</p>
+</div></body></html>"""
+    try:
+        send_mail(subject[:150], text or heading, settings.DEFAULT_FROM_EMAIL, [recipient], html_message=html)
+    except Exception:
+        log.exception("could not email user %s", user.pk)
+        return False
+    return True
