@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ event.title }}</title>
+<meta property="og:title" content="{{ event.title }}"><meta property="og:image" content="{{ event.image }}">
+<script type="application/ld+json">{{ jsonld|safe }}</script>
+{% include "demo/_style.html" %}</head>
+<body><div class="wrap">
+{% include "demo/_header.html" %}
+<main>
+  <span class="tag">Demo event · Approval required</span>
+  <h1>{{ event.title }}</h1>
+  <div class="meta">{{ event.start|date:"l, F j" }} · {{ event.start|time:"H:i" }} – {{ event.end|time:"H:i" }}<br>{{ event.location }}</div>
+  <p class="meta">{{ event.description }}</p>
+  <div class="card">
+    <h3 style="margin:0">Registration</h3>
+    {% if errors %}<p class="err">Please fill in: {{ errors|join:", " }}</p>{% endif %}
+    <form id="registration-form" method="post" action="" enctype="multipart/form-data">
+      <input type="hidden" name="source" value="demo">
+      <div class="row">
+        <div><label for="first_name">First name *</label><input id="first_name" name="first_name" required></div>
+        <div><label for="last_name">Last name *</label><input id="last_name" name="last_name" required></div>
+      </div>
+      <label for="email">Email address *</label><input id="email" type="email" name="email" required>
+      <div class="row">
+        <div><label for="phone">Phone number</label><input id="phone" type="tel" name="phone"></div>
+        <div><label for="dob">Date of birth</label><input id="dob" type="date" name="dob"></div>
+      </div>
+      <fieldset><legend>What best describes you? *</legend>
+        <label class="opt"><input type="radio" name="status" value="student" required> Student</label>
+        <label class="opt"><input type="radio" name="status" value="professional"> Working professional</label>
+        <label class="opt"><input type="radio" name="status" value="founder"> Founder</label>
+      </fieldset>
+      <div class="row">
+        <div><label for="org">University or company</label><input id="org" name="organization"></div>
+        <div><label for="year">Year of study</label>
+          <select id="year" name="study_year"><option value="">Select…</option><option>1st year</option><option>2nd year</option>
+          <option>3rd year</option><option>4th year</option><option>Master's</option><option>PhD</option><option>Not a student</option></select></div>
+      </div>
+      <label for="linkedin">LinkedIn profile</label><input id="linkedin" name="linkedin" type="url">
+      <label for="diet">Dietary restrictions</label><input id="diet" name="dietary" placeholder="e.g. vegetarian">
+      <label for="why">Why do you want to attend?</label><textarea id="why" name="motivation" rows="3"></textarea>
+      <label for="resume">CV / Resume</label><input id="resume" type="file" name="resume" accept=".pdf,.doc,.docx">
+      <label class="opt" style="margin-top:16px"><input type="checkbox" name="agree_coc" value="yes" required> I agree to the code of conduct *</label>
+      <button type="submit">Request to join</button>
+      <p class="note">Spots are confirmed by email within 48 hours.</p>
+    </form>
+  </div>
+</main></div></body></html>

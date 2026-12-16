@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: apply4me-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-apply4me}
+      POSTGRES_USER: ${POSTGRES_USER:-apply4me}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-apply4me}
+    ports:
+      - "${POSTGRES_PORT:-5440}:5432"
+    volumes:
+      - apply4me_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-apply4me}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  apply4me_pgdata:

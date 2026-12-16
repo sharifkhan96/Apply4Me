@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ event.title }} (JS)</title>
+<script type="application/ld+json">{{ jsonld|safe }}</script>
+{% include "demo/_style.html" %}</head>
+<body><div class="wrap">
+{% include "demo/_header.html" %}
+<main>
+  <span class="tag">Demo event · Rendered with JavaScript</span>
+  <h1>{{ event.title }}</h1>
+  <div class="meta">{{ event.start|date:"l, F j" }} · {{ event.location }}</div>
+  <div class="card" id="app"><p class="meta">Loading registration…</p></div>
+</main></div>
+<script>
+  // The form does not exist in the HTML: plain HTTP scrapers see nothing, a real browser sees it all.
+  setTimeout(function () {
+    document.getElementById("app").innerHTML =
+      '<button type="button" id="open">Register</button>';
+    document.getElementById("open").onclick = function () {
+      document.getElementById("app").innerHTML = `
+        <form method="post" action="/demo/event/" enctype="multipart/form-data">
+          <div class="row"><div><label for="fn">First name</label><input id="fn" name="first_name" required></div>
+          <div><label for="ln">Last name</label><input id="ln" name="last_name" required></div></div>
+          <label for="em">Work or school email</label><input id="em" type="email" name="email" required>
+          <div role="radiogroup" aria-label="Are you a student or working?">
+            <label class="opt"><input type="radio" name="status" value="student" required> I'm a student</label>
+            <label class="opt"><input type="radio" name="status" value="professional"> I'm working</label></div>
+          <label for="uni">Which university?</label><input id="uni" name="organization">
+          <label for="cv">Upload your resume</label><input id="cv" type="file" name="resume">
+          <label class="opt"><input type="checkbox" name="agree_coc" value="yes" required> I agree to the code of conduct</label>
+          <button type="submit">Submit</button>
+        </form>`;
+    };
+  }, 400);
+</script></body></html>
